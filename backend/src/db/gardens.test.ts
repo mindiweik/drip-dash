@@ -23,12 +23,18 @@ describe('gardens', () => {
     const db = getDb(':memory:gardens-2');
     const catalog = db
       .prepare(
-        "INSERT INTO catalog (name, care_instructions, about, uses, created_at) VALUES (?, ?, ?, ?, ?)",
+        'INSERT INTO catalog (name, care_instructions, about, uses, created_at) VALUES (?, ?, ?, ?, ?)'
       )
-      .run('Basil', 'Trim weekly', 'Sweet Italian herb', 'Pesto, caprese', '2026-07-17T00:00:00.000Z');
+      .run(
+        'Basil',
+        'Trim weekly',
+        'Sweet Italian herb',
+        'Pesto, caprese',
+        '2026-07-17T00:00:00.000Z'
+      );
     const catalogId = catalog.lastInsertRowid;
     const insert = db.prepare(
-      'INSERT INTO plants (gardyn_id, col, position, catalog_id) VALUES (?, ?, ?, ?)',
+      'INSERT INTO plants (gardyn_id, col, position, catalog_id) VALUES (?, ?, ?, ?)'
     );
     insert.run('gardyn-1', 1, 2, catalogId);
     expect(() => insert.run('gardyn-1', 1, 2, catalogId)).toThrow();
@@ -42,10 +48,13 @@ describe('gardens', () => {
       .prepare('INSERT INTO catalog (name, created_at) VALUES (?, ?)')
       .run('Basil', '2026-07-17T00:00:00.000Z');
     db.prepare('INSERT INTO plants (gardyn_id, col, position, catalog_id) VALUES (?, ?, ?, ?)').run(
-      'gardyn-1', 1, 1, catalog.lastInsertRowid,
+      'gardyn-1',
+      1,
+      1,
+      catalog.lastInsertRowid
     );
     db.prepare(
-      "INSERT INTO chores (gardyn_id, plant_id, title, source, kind, due_at, created_at) VALUES ('gardyn-1', 1, 'Trim basil', 'plant', 'trim', '2026-08-01T00:00:00.000Z', '2026-07-15T00:00:00.000Z')",
+      "INSERT INTO chores (gardyn_id, plant_id, title, source, kind, due_at, created_at) VALUES ('gardyn-1', 1, 'Trim basil', 'plant', 'trim', '2026-08-01T00:00:00.000Z', '2026-07-15T00:00:00.000Z')"
     ).run();
     const row: any = db.prepare('SELECT * FROM chores WHERE plant_id = 1').get();
     expect(row.kind).toBe('trim');

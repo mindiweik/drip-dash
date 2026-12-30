@@ -49,14 +49,20 @@ export default function EditVarietyModal({
   const textInput = 'mt-1 w-full rounded-lg bg-slate-800 px-3 py-2 text-slate-100';
 
   return (
-    <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-20 flex items-center justify-center bg-black/70 p-4"
+      onClick={onClose}
+    >
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-slate-900 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between">
           <h2 className="text-xl font-bold">Edit variety details</h2>
-          <button onClick={onClose} className="rounded-lg bg-slate-800 px-3 py-1 hover:bg-slate-700">
+          <button
+            onClick={onClose}
+            className="rounded-lg bg-slate-800 px-3 py-1 hover:bg-slate-700"
+          >
             Close
           </button>
         </div>
@@ -69,33 +75,68 @@ export default function EditVarietyModal({
           </label>
           <label className="block text-sm text-slate-400">
             Variety
-            <input value={variety} onChange={(e) => setVariety(e.target.value)} className={textInput} />
+            <input
+              value={variety}
+              onChange={(e) => setVariety(e.target.value)}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Temp preference
-            <input value={tempPref} onChange={(e) => setTempPref(e.target.value)} className={textInput} />
+            <input
+              value={tempPref}
+              onChange={(e) => setTempPref(e.target.value)}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Time to maturity
-            <input value={timeToMaturity} onChange={(e) => setTimeToMaturity(e.target.value)} className={textInput} />
+            <input
+              value={timeToMaturity}
+              onChange={(e) => setTimeToMaturity(e.target.value)}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Care instructions
-            <textarea value={careInstructions} onChange={(e) => setCareInstructions(e.target.value)} rows={2} className={textInput} />
+            <textarea
+              value={careInstructions}
+              onChange={(e) => setCareInstructions(e.target.value)}
+              rows={2}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             About
-            <textarea value={about} onChange={(e) => setAbout(e.target.value)} rows={2} className={textInput} />
+            <textarea
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              rows={2}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Uses
-            <textarea value={uses} onChange={(e) => setUses(e.target.value)} rows={2} className={textInput} />
+            <textarea
+              value={uses}
+              onChange={(e) => setUses(e.target.value)}
+              rows={2}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Details
-            <textarea value={details} onChange={(e) => setDetails(e.target.value)} rows={3} className={textInput} />
+            <textarea
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              rows={3}
+              className={textInput}
+            />
           </label>
-          <button onClick={save} className="rounded-lg bg-emerald-700 px-4 py-2 font-medium hover:bg-emerald-600">
+          <button
+            onClick={save}
+            className="rounded-lg bg-emerald-700 px-4 py-2 font-medium hover:bg-emerald-600"
+          >
             Save variety
           </button>
         </div>

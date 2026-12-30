@@ -70,14 +70,14 @@ export interface CreateCatalogInput {
 export function createCatalog(
   db: Database.Database,
   input: CreateCatalogInput,
-  now: string,
+  now: string
 ): Catalog {
   try {
     const result = db
       .prepare(
         `INSERT INTO catalog
          (name, variety, temp_pref, time_to_maturity, care_instructions, about, uses, details, demo, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         input.name,
@@ -89,7 +89,7 @@ export function createCatalog(
         input.uses ?? null,
         input.details ?? null,
         input.demo ? 1 : 0,
-        now,
+        now
       );
     return getCatalog(db, Number(result.lastInsertRowid))!;
   } catch (err) {
@@ -118,7 +118,8 @@ export function updateCatalog(db: Database.Database, id: number, patch: CatalogP
     name: patch.name !== undefined ? patch.name : existing.name,
     variety: patch.variety !== undefined ? patch.variety : existing.variety,
     tempPref: patch.tempPref !== undefined ? patch.tempPref : existing.tempPref,
-    timeToMaturity: patch.timeToMaturity !== undefined ? patch.timeToMaturity : existing.timeToMaturity,
+    timeToMaturity:
+      patch.timeToMaturity !== undefined ? patch.timeToMaturity : existing.timeToMaturity,
     careInstructions:
       patch.careInstructions !== undefined ? patch.careInstructions : existing.careInstructions,
     about: patch.about !== undefined ? patch.about : existing.about,
@@ -127,7 +128,7 @@ export function updateCatalog(db: Database.Database, id: number, patch: CatalogP
   };
   db.prepare(
     `UPDATE catalog SET name = ?, variety = ?, temp_pref = ?, time_to_maturity = ?,
-     care_instructions = ?, about = ?, uses = ?, details = ? WHERE id = ?`,
+     care_instructions = ?, about = ?, uses = ?, details = ? WHERE id = ?`
   ).run(
     merged.name,
     merged.variety,
@@ -137,7 +138,7 @@ export function updateCatalog(db: Database.Database, id: number, patch: CatalogP
     merged.about,
     merged.uses,
     merged.details,
-    id,
+    id
   );
   return true;
 }

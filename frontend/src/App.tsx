@@ -1,5 +1,13 @@
 import { useEffect, useState, useCallback } from 'react';
-import { fetchStatus, fetchChores, fetchPlants, fetchCatalog, clearDemoData, completeChore, uncompleteChore } from './api';
+import {
+  fetchStatus,
+  fetchChores,
+  fetchPlants,
+  fetchCatalog,
+  clearDemoData,
+  completeChore,
+  uncompleteChore,
+} from './api';
 import type { GardenStatus, Chore, Plant, CatalogEntry } from './api';
 import GardenPage from './components/GardenPage';
 import BreakBoard from './components/BreakBoard';
@@ -23,13 +31,18 @@ function App() {
 
   const load = useCallback(async () => {
     try {
-      const [g, c, p, cat] = await Promise.all([fetchStatus(), fetchChores(), fetchPlants(), fetchCatalog()]);
+      const [g, c, p, cat] = await Promise.all([
+        fetchStatus(),
+        fetchChores(),
+        fetchPlants(),
+        fetchCatalog(),
+      ]);
       setGardens(g);
       setChores(c.chores);
       setDoneToday(c.doneToday);
       setPlants(p);
       setCatalog(cat);
-      setSelectedPlant((cur) => (cur ? p.find((x) => x.id === cur.id) ?? null : null));
+      setSelectedPlant((cur) => (cur ? (p.find((x) => x.id === cur.id) ?? null) : null));
       setDegraded(false);
     } catch (err) {
       console.error('refresh failed:', err);
@@ -38,6 +51,8 @@ function App() {
   }, []);
 
   useEffect(() => {
+    // Fetch on mount: state is only set after the request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     const handle = setInterval(() => void load(), REFRESH_MS);
     return () => clearInterval(handle);
@@ -77,7 +92,12 @@ function App() {
           )}
           <button
             onClick={async () => {
-              if (!window.confirm('Remove the demo plants and demo varieties? Your own entries are kept.')) return;
+              if (
+                !window.confirm(
+                  'Remove the demo plants and demo varieties? Your own entries are kept.'
+                )
+              )
+                return;
               try {
                 await clearDemoData();
                 await load();

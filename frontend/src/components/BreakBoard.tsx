@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Chore, GardenStatus } from '../api';
-import { KIND_STYLES } from './GardenPage';
+import { KIND_STYLES } from '../taskKinds';
 
 type Filter = 'all' | 'plants' | string; // string = gardynId
 
@@ -71,9 +71,7 @@ export default function BreakBoard({
             <button
               key={c.id}
               onClick={() => onComplete(c.id)}
-              className={`rounded-2xl px-6 py-4 text-lg font-medium ${
-                choreStyle(c)
-              }`}
+              className={`rounded-2xl px-6 py-4 text-lg font-medium ${choreStyle(c)}`}
             >
               {choreLabel(c)}
             </button>

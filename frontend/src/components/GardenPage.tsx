@@ -1,21 +1,6 @@
 import type { Plant, Chore, TaskKind, GardenStatus } from '../api';
+import { KIND_LABELS, KIND_STYLES } from '../taskKinds';
 import StatusCard from './StatusCard';
-
-export const KIND_STYLES: Record<TaskKind, string> = {
-  pollinate: 'bg-amber-700 hover:bg-amber-600',
-  roots: 'bg-sky-800 hover:bg-sky-700',
-  trim: 'bg-yellow-600 hover:bg-yellow-500',
-  harvest: 'bg-emerald-700 hover:bg-emerald-600',
-  other: 'bg-slate-600 hover:bg-slate-500',
-};
-
-export const KIND_LABELS: Record<TaskKind, string> = {
-  pollinate: 'Pollinate',
-  roots: 'Roots',
-  trim: 'Trim',
-  harvest: 'Harvest',
-  other: 'Other',
-};
 
 const IDLE_STYLE = 'bg-slate-800 hover:bg-slate-700';
 const COLS = 3;
@@ -83,7 +68,9 @@ export default function GardenPage({
           .filter((k) => k !== 'other')
           .map((k) => (
             <span key={k} className="flex items-center gap-1.5">
-              <span className={`inline-block h-3 w-3 rounded-full ${KIND_STYLES[k].split(' ')[0]}`} />
+              <span
+                className={`inline-block h-3 w-3 rounded-full ${KIND_STYLES[k].split(' ')[0]}`}
+              />
               {KIND_LABELS[k]}
             </span>
           ))}

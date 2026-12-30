@@ -1,7 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getDb } from './database.js';
 import {
-  listCatalog, getCatalog, createCatalog, updateCatalog, CatalogExistsError,
+  listCatalog,
+  getCatalog,
+  createCatalog,
+  updateCatalog,
+  CatalogExistsError,
 } from './catalog.js';
 import type Database from 'better-sqlite3';
 
@@ -13,7 +17,11 @@ beforeEach(() => {
 
 describe('catalog repo', () => {
   it('creates and reads back a catalog entry', () => {
-    const c = createCatalog(db, { name: 'Basil', variety: 'Genovese', tempPref: '65-75F' }, '2026-07-17');
+    const c = createCatalog(
+      db,
+      { name: 'Basil', variety: 'Genovese', tempPref: '65-75F' },
+      '2026-07-17'
+    );
     expect(c.id).toBeGreaterThan(0);
     expect(c.name).toBe('Basil');
     expect(c.variety).toBe('Genovese');
@@ -23,9 +31,13 @@ describe('catalog repo', () => {
 
   it('rejects a duplicate (name, variety) identity including null-variety collapse', () => {
     createCatalog(db, { name: 'Thai Chili' }, '2026-07-17');
-    expect(() => createCatalog(db, { name: 'Thai Chili', variety: null }, '2026-07-17')).toThrow(CatalogExistsError);
+    expect(() => createCatalog(db, { name: 'Thai Chili', variety: null }, '2026-07-17')).toThrow(
+      CatalogExistsError
+    );
     // same name, different variety is fine
-    expect(() => createCatalog(db, { name: 'Basil', variety: 'Genovese' }, '2026-07-17')).not.toThrow();
+    expect(() =>
+      createCatalog(db, { name: 'Basil', variety: 'Genovese' }, '2026-07-17')
+    ).not.toThrow();
     expect(() => createCatalog(db, { name: 'Basil', variety: 'Thai' }, '2026-07-17')).not.toThrow();
   });
 
@@ -34,7 +46,9 @@ describe('catalog repo', () => {
     createCatalog(db, { name: 'Basil', variety: 'Genovese' }, '2026-07-17');
     createCatalog(db, { name: 'Arugula' }, '2026-07-17');
     expect(listCatalog(db).map((c) => `${c.name}/${c.variety ?? ''}`)).toEqual([
-      'Arugula/', 'Basil/Genovese', 'Basil/Thai',
+      'Arugula/',
+      'Basil/Genovese',
+      'Basil/Thai',
     ]);
   });
 

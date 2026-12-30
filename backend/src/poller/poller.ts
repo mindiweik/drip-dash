@@ -8,7 +8,7 @@ export async function pollOnce(
   db: Database.Database,
   source: GardynDataSource,
   now: string,
-  gardynIds?: string[],
+  gardynIds?: string[]
 ): Promise<void> {
   const ids = gardynIds ?? listGardens(db).map((g) => g.id);
   for (const gardynId of ids) {
@@ -25,7 +25,7 @@ export async function pollOnce(
 export function startPolling(
   db: Database.Database,
   source: GardynDataSource,
-  opts: { intervalMs?: number } = {},
+  opts: { intervalMs?: number } = {}
 ): () => void {
   const intervalMs = opts.intervalMs ?? 15 * 60 * 1000;
   const tick = () => {

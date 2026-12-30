@@ -53,7 +53,7 @@ describe('computeChores', () => {
   it('creates a schedule chore when a schedule is past due', () => {
     const db = freshDb();
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Add nutrients', 14, '2026-06-01T12:00:00.000Z');
     computeChores(db, '2026-07-06T12:00:00.000Z');
     expect(getOpenChores(db).some((c) => c.title.includes('nutrients'))).toBe(true);
@@ -62,7 +62,7 @@ describe('computeChores', () => {
   it('does not create a schedule chore before it is due', () => {
     const db = freshDb();
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Add nutrients', 14, '2026-07-05T12:00:00.000Z');
     computeChores(db, '2026-07-06T12:00:00.000Z');
     expect(getOpenChores(db).length).toBe(0);
@@ -71,13 +71,15 @@ describe('computeChores', () => {
   it('completing a schedule chore stamps the schedule last_done_at', () => {
     const db = freshDb();
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Add nutrients', 14, '2026-06-01T12:00:00.000Z');
     computeChores(db, '2026-07-06T12:00:00.000Z');
     const chore = getOpenChores(db).find((c) => c.title.includes('nutrients'))!;
     completeChore(db, chore.id, '2026-07-06T13:00:00.000Z');
     expect(getOpenChores(db).length).toBe(0);
-    const sched: any = db.prepare('SELECT last_done_at FROM care_schedules WHERE name = ?').get('Add nutrients');
+    const sched: any = db
+      .prepare('SELECT last_done_at FROM care_schedules WHERE name = ?')
+      .get('Add nutrients');
     expect(sched.last_done_at).toBe('2026-07-06T13:00:00.000Z');
     // And it does not immediately re-open (14 days not elapsed).
     computeChores(db, '2026-07-06T13:05:00.000Z');
@@ -87,10 +89,13 @@ describe('computeChores', () => {
   it('does not duplicate a schedule chore when the schedule name changes while it is open', () => {
     const db = freshDb();
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Add nutrients', 14, '2026-06-01T12:00:00.000Z');
     computeChores(db, '2026-07-06T12:00:00.000Z');
-    db.prepare('UPDATE care_schedules SET name = ? WHERE name = ?').run('Feed plants', 'Add nutrients');
+    db.prepare('UPDATE care_schedules SET name = ? WHERE name = ?').run(
+      'Feed plants',
+      'Add nutrients'
+    );
     computeChores(db, '2026-07-06T13:00:00.000Z');
     const open = getOpenChores(db).filter((c) => c.source === 'schedule');
     expect(open.length).toBe(1);
@@ -101,14 +106,18 @@ describe('computeChores', () => {
     seedDefaultGardens(db);
     insertSnapshot(db, snap({ waterLevelPct: 10 }));
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Add nutrients', 14, '2026-06-01T12:00:00.000Z');
     computeChores(db, '2026-07-06T12:00:00.000Z');
     const open = getOpenChores(db);
     const waterChore = open.find((c) => c.source === 'data-trigger' && c.title.includes('water'))!;
     expect(waterChore.scheduleId == null).toBe(true);
-    const scheduleRow: any = db.prepare('SELECT id FROM care_schedules WHERE name = ?').get('Add nutrients');
-    const scheduleChore = open.find((c) => c.source === 'schedule' && c.title.includes('nutrients'))!;
+    const scheduleRow: any = db
+      .prepare('SELECT id FROM care_schedules WHERE name = ?')
+      .get('Add nutrients');
+    const scheduleChore = open.find(
+      (c) => c.source === 'schedule' && c.title.includes('nutrients')
+    )!;
     expect(scheduleChore.scheduleId).toBe(scheduleRow.id);
   });
 
@@ -127,8 +136,9 @@ describe('computeChores', () => {
   it('computeChores covers every garden in the gardens table', () => {
     const db = freshDb();
     seedDefaultGardens(db);
-    db.prepare('INSERT INTO gardens (id, name, type, cols, positions_per_col) VALUES (?, ?, ?, ?, ?)')
-      .run('gardyn-3', 'Test Garden', 'gardyn', 3, 10);
+    db.prepare(
+      'INSERT INTO gardens (id, name, type, cols, positions_per_col) VALUES (?, ?, ?, ?, ?)'
+    ).run('gardyn-3', 'Test Garden', 'gardyn', 3, 10);
     insertSnapshot(db, snap({ gardynId: 'gardyn-3', waterLevelPct: 10 }));
     computeChores(db, '2026-07-15T12:00:00.000Z');
     expect(getOpenChores(db).some((c) => c.gardynId === 'gardyn-3')).toBe(true);
@@ -138,7 +148,7 @@ describe('computeChores', () => {
     const db = freshDb();
     seedDefaultGardens(db);
     db.prepare(
-      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO care_schedules (gardyn_id, name, every_days, last_done_at) VALUES (?, ?, ?, ?)'
     ).run('gardyn-1', 'Tank clean', 56, '2026-05-01T12:00:00.000Z');
     computeChores(db, '2026-07-15T12:00:00.000Z');
     const chore = getOpenChores(db).find((c) => c.title.includes('Tank clean'))!;
