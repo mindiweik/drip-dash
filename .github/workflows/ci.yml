@@ -30,6 +30,12 @@ jobs:
       - name: Install frontend dependencies
         run: npm --prefix frontend ci
 
+      - name: Lint backend
+        run: npm --prefix backend run lint
+
+      - name: Lint frontend
+        run: npm --prefix frontend run lint
+
       - name: Run backend tests
         run: npm --prefix backend test
 

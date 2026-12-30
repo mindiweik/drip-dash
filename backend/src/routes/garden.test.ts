@@ -12,7 +12,10 @@ function appWith(dbKey: string) {
   const db = getDb(dbKey);
   const app = express();
   app.use(express.json());
-  app.use('/api', makeGardenRouter(db, () => new Date('2026-07-06T12:10:00.000Z')));
+  app.use(
+    '/api',
+    makeGardenRouter(db, () => new Date('2026-07-06T12:10:00.000Z'))
+  );
   return { app, db };
 }
 
@@ -41,7 +44,7 @@ describe('garden routes', () => {
   it('POST /api/chores/:id/complete closes the chore', async () => {
     const { app, db } = appWith(':memory:routes-2');
     db.prepare(
-      'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)',
+      'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)'
     ).run('gardyn-1', 'Top up water (gardyn-1)', 'data-trigger', '2026-07-06T12:00:00.000Z');
     const list = await request(app).get('/api/chores');
     const id = list.body.chores[0].id;
@@ -65,10 +68,16 @@ describe('garden routes', () => {
   it('GET /api/plants returns seeded rows in camelCase', async () => {
     const { app, db } = appWith(':memory:routes-4');
     seedDefaultGardens(db);
-    const cat = await request(app).post('/api/catalog').send({ name: 'Basil', variety: 'Genovese' });
+    const cat = await request(app)
+      .post('/api/catalog')
+      .send({ name: 'Basil', variety: 'Genovese' });
     await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
-      plantedAt: '2026-07-01T00:00:00.000Z', notes: 'thriving',
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
+      plantedAt: '2026-07-01T00:00:00.000Z',
+      notes: 'thriving',
     });
     const res = await request(app).get('/api/plants');
     expect(res.status).toBe(200);
@@ -81,10 +90,16 @@ describe('garden routes', () => {
   it('PUT /api/plants/:id partial update preserves unsent fields', async () => {
     const { app, db } = appWith(':memory:routes-5');
     seedDefaultGardens(db);
-    const cat = await request(app).post('/api/catalog').send({ name: 'Basil', variety: 'Genovese' });
+    const cat = await request(app)
+      .post('/api/catalog')
+      .send({ name: 'Basil', variety: 'Genovese' });
     const created = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
-      plantedAt: '2026-07-01T00:00:00.000Z', notes: 'old notes',
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
+      plantedAt: '2026-07-01T00:00:00.000Z',
+      notes: 'old notes',
     });
     const id = created.body.plant.id;
 
@@ -92,7 +107,9 @@ describe('garden routes', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true });
 
-    const row: any = db.prepare('SELECT catalog_id, planted_at, notes FROM plants WHERE id = ?').get(id);
+    const row: any = db
+      .prepare('SELECT catalog_id, planted_at, notes FROM plants WHERE id = ?')
+      .get(id);
     expect(row.catalog_id).toBe(cat.body.catalog.id);
     expect(row.planted_at).toBe('2026-07-01T00:00:00.000Z');
     expect(row.notes).toBe('new');
@@ -126,7 +143,10 @@ describe('garden routes', () => {
     seedDefaultGardens(db);
     const cat = await request(app).post('/api/catalog').send({ name: 'Basil' });
     const plant = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
     });
     const plantId = plant.body.plant.id;
 
@@ -159,13 +179,20 @@ describe('garden routes', () => {
   it('POST task validates input and 404s on missing plant', async () => {
     const { app, db } = appWith(':memory:routes-ptasks-2');
     seedDefaultGardens(db);
-    const bad = await request(app).post('/api/plants/9999/tasks').send({ title: 'x', kind: 'trim' });
+    const bad = await request(app)
+      .post('/api/plants/9999/tasks')
+      .send({ title: 'x', kind: 'trim' });
     expect(bad.status).toBe(404);
     const cat = await request(app).post('/api/catalog').send({ name: 'Basil' });
     const plant = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
     });
-    const noTitle = await request(app).post(`/api/plants/${plant.body.plant.id}/tasks`).send({ kind: 'trim' });
+    const noTitle = await request(app)
+      .post(`/api/plants/${plant.body.plant.id}/tasks`)
+      .send({ kind: 'trim' });
     expect(noTitle.status).toBe(400);
     const badKind = await request(app)
       .post(`/api/plants/${plant.body.plant.id}/tasks`)
@@ -180,7 +207,10 @@ describe('garden routes', () => {
       .post('/api/catalog')
       .send({ name: 'Basil', careInstructions: 'Trim weekly', uses: 'Pesto' });
     await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
     });
     const after = await request(app).get('/api/plants');
     expect(after.body.plants[0].careInstructions).toBe('Trim weekly');
@@ -192,7 +222,7 @@ describe('garden routes', () => {
     const { app, db } = appWith(':memory:routes-done');
     seedDefaultGardens(db);
     db.prepare(
-      "INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES ('gardyn-1', 'Tank clean (gardyn-1)', 'schedule', '2026-07-06T12:00:00.000Z', '2026-07-06T12:05:00.000Z')",
+      "INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES ('gardyn-1', 'Tank clean (gardyn-1)', 'schedule', '2026-07-06T12:00:00.000Z', '2026-07-06T12:05:00.000Z')"
     ).run();
     const res = await request(app).get('/api/chores');
     expect(res.body.doneToday).toHaveLength(1);
@@ -212,9 +242,7 @@ describe('garden routes', () => {
   it('PATCH /api/catalog/:id guards against empty string name', async () => {
     const { app } = appWith(':memory:routes-empty-guard');
     const cat = await request(app).post('/api/catalog').send({ name: 'Basil' });
-    const res = await request(app)
-      .patch(`/api/catalog/${cat.body.catalog.id}`)
-      .send({ name: '' });
+    const res = await request(app).patch(`/api/catalog/${cat.body.catalog.id}`).send({ name: '' });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('name cannot be empty');
   });
@@ -224,16 +252,17 @@ describe('garden routes', () => {
     seedDefaultGardens(db);
     const cat = await request(app).post('/api/catalog').send({ name: 'Basil' });
     const plant = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
     });
     const created = await request(app)
       .post(`/api/plants/${plant.body.plant.id}/tasks`)
       .send({ title: 'Trim stems', kind: 'trim' });
     const taskId = created.body.task.id;
 
-    const patched = await request(app)
-      .patch(`/api/tasks/${taskId}`)
-      .send({ kind: 'invalid-kind' });
+    const patched = await request(app).patch(`/api/tasks/${taskId}`).send({ kind: 'invalid-kind' });
     expect(patched.status).toBe(400);
     expect(patched.body.error).toBe('invalid kind');
   });
@@ -242,14 +271,12 @@ describe('garden routes', () => {
     const { app, db } = appWith(':memory:routes-nonplant-patch');
     const insert = db
       .prepare(
-        'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)',
+        'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)'
       )
       .run('gardyn-1', 'Tank clean', 'schedule', '2026-07-06T12:00:00.000Z');
     const choreId = insert.lastInsertRowid;
 
-    const patched = await request(app)
-      .patch(`/api/tasks/${choreId}`)
-      .send({ title: 'hijacked' });
+    const patched = await request(app).patch(`/api/tasks/${choreId}`).send({ title: 'hijacked' });
     expect(patched.status).toBe(404);
 
     const row: any = db.prepare('SELECT * FROM chores WHERE id = ?').get(choreId);
@@ -260,7 +287,7 @@ describe('garden routes', () => {
     const { app, db } = appWith(':memory:routes-nonplant-delete');
     const insert = db
       .prepare(
-        'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)',
+        'INSERT INTO chores (gardyn_id, title, source, created_at, completed_at) VALUES (?, ?, ?, ?, NULL)'
       )
       .run('gardyn-1', 'Tank clean', 'schedule', '2026-07-06T12:00:00.000Z');
     const choreId = insert.lastInsertRowid;
@@ -279,18 +306,29 @@ describe('garden routes', () => {
     const dill = await request(app).post('/api/catalog').send({ name: 'Dill', variety: 'Bouquet' });
     const mint = await request(app).post('/api/catalog').send({ name: 'Mint' });
     const ok = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 3, catalogId: dill.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 3,
+      catalogId: dill.body.catalog.id,
     });
     expect(ok.status).toBe(200);
     expect(ok.body.plant.name).toBe('Dill');
     const dup = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 3, catalogId: mint.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 3,
+      catalogId: mint.body.catalog.id,
     });
     expect(dup.status).toBe(409);
-    const noCatalogId = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 4 });
+    const noCatalogId = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 4 });
     expect(noCatalogId.status).toBe(400);
     const badSlot = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 9, position: 1, catalogId: mint.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 9,
+      position: 1,
+      catalogId: mint.body.catalog.id,
     });
     expect(badSlot.status).toBe(400);
   });
@@ -300,7 +338,10 @@ describe('garden routes', () => {
     seedDefaultGardens(db);
     const cat = await request(app).post('/api/catalog').send({ name: 'Basil' });
     const created = await request(app).post('/api/plants').send({
-      gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cat.body.catalog.id,
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cat.body.catalog.id,
     });
     const id = created.body.plant.id;
     const badReason = await request(app).delete(`/api/plants/${id}`).send({ reason: 'vanished' });
@@ -318,17 +359,31 @@ describe('garden routes', () => {
     seedDefaultGardens(db);
     const catA = await request(app).post('/api/catalog').send({ name: 'A' });
     const catB = await request(app).post('/api/catalog').send({ name: 'B' });
-    const a = (await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId: catA.body.catalog.id })).body.plant;
-    const b = (await request(app).post('/api/plants').send({ gardynId: 'gardyn-2', col: 2, position: 5, catalogId: catB.body.catalog.id })).body.plant;
-    const move = await request(app).patch(`/api/plants/${a.id}/position`).send({ gardynId: 'gardyn-1', col: 3, position: 7 });
+    const a = (
+      await request(app)
+        .post('/api/plants')
+        .send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId: catA.body.catalog.id })
+    ).body.plant;
+    await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-2', col: 2, position: 5, catalogId: catB.body.catalog.id });
+    const move = await request(app)
+      .patch(`/api/plants/${a.id}/position`)
+      .send({ gardynId: 'gardyn-1', col: 3, position: 7 });
     expect(move.status).toBe(200);
     expect(move.body.swapped).toBe(false);
-    const swap = await request(app).patch(`/api/plants/${a.id}/position`).send({ gardynId: 'gardyn-2', col: 2, position: 5 });
+    const swap = await request(app)
+      .patch(`/api/plants/${a.id}/position`)
+      .send({ gardynId: 'gardyn-2', col: 2, position: 5 });
     expect(swap.status).toBe(200);
     expect(swap.body.swapped).toBe(true);
-    const bad = await request(app).patch(`/api/plants/${a.id}/position`).send({ gardynId: 'gardyn-1', col: 99, position: 1 });
+    const bad = await request(app)
+      .patch(`/api/plants/${a.id}/position`)
+      .send({ gardynId: 'gardyn-1', col: 99, position: 1 });
     expect(bad.status).toBe(400);
-    const missing = await request(app).patch('/api/plants/9999/position').send({ gardynId: 'gardyn-1', col: 1, position: 2 });
+    const missing = await request(app)
+      .patch('/api/plants/9999/position')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 2 });
     expect(missing.status).toBe(404);
   });
 });
@@ -347,7 +402,9 @@ describe('catalog + catalog-linked plant routes', () => {
     expect(ok.status).toBe(200);
     expect(ok.body.catalog.name).toBe('Basil');
 
-    const dup = await request(app).post('/api/catalog').send({ name: 'Basil', variety: 'Genovese' });
+    const dup = await request(app)
+      .post('/api/catalog')
+      .send({ name: 'Basil', variety: 'Genovese' });
     expect(dup.status).toBe(409);
 
     const bad = await request(app).post('/api/catalog').send({ name: '' });
@@ -377,26 +434,38 @@ describe('catalog + catalog-linked plant routes', () => {
     const c = await request(app).post('/api/catalog').send({ name: 'Dill' });
     const catalogId = c.body.catalog.id;
 
-    const missing = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 1 });
+    const missing = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 1 });
     expect(missing.status).toBe(400);
 
-    const unknown = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId: 9999 });
+    const unknown = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId: 9999 });
     expect(unknown.status).toBe(404);
 
-    const ok = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId });
+    const ok = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId });
     expect(ok.status).toBe(200);
     expect(ok.body.plant.name).toBe('Dill');
 
-    const occupied = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId });
+    const occupied = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 1, position: 1, catalogId });
     expect(occupied.status).toBe(409);
   });
 
   it('PUT /api/plants/:id updates only plantedAt/notes', async () => {
     const { app } = fresh();
     const c = await request(app).post('/api/catalog').send({ name: 'Chive' });
-    const plant = await request(app).post('/api/plants').send({ gardynId: 'gardyn-1', col: 2, position: 2, catalogId: c.body.catalog.id });
+    const plant = await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-1', col: 2, position: 2, catalogId: c.body.catalog.id });
     const id = plant.body.plant.id;
-    const upd = await request(app).put(`/api/plants/${id}`).send({ notes: 'thriving', plantedAt: '2026-06-15' });
+    const upd = await request(app)
+      .put(`/api/plants/${id}`)
+      .send({ notes: 'thriving', plantedAt: '2026-06-15' });
     expect(upd.status).toBe(200);
     const plants = await request(app).get('/api/plants');
     const got = plants.body.plants.find((p: { id: number }) => p.id === id);
@@ -407,7 +476,9 @@ describe('catalog + catalog-linked plant routes', () => {
     const { app, db } = fresh();
     seedFakePlants(db);
     const real = await request(app).post('/api/catalog').send({ name: 'Cilantro' });
-    await request(app).post('/api/plants').send({ gardynId: 'gardyn-2', col: 3, position: 10, catalogId: real.body.catalog.id });
+    await request(app)
+      .post('/api/plants')
+      .send({ gardynId: 'gardyn-2', col: 3, position: 10, catalogId: real.body.catalog.id });
 
     const res = await request(app).post('/api/clear-demo');
     expect(res.status).toBe(200);

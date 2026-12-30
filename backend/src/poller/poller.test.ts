@@ -54,7 +54,9 @@ describe('pollOnce', () => {
         return new GardynMockSource().fetchSnapshot(id);
       },
     };
-    await expect(pollOnce(db, flaky, '2026-07-06T20:00:00.000Z', ['gardyn-1', 'gardyn-2'])).resolves.toBeUndefined();
+    await expect(
+      pollOnce(db, flaky, '2026-07-06T20:00:00.000Z', ['gardyn-1', 'gardyn-2'])
+    ).resolves.toBeUndefined();
     expect(getLatestSnapshot(db, 'gardyn-1')).not.toBeNull();
     expect(getLatestSnapshot(db, 'gardyn-2')).toBeNull();
   });

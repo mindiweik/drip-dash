@@ -99,7 +99,7 @@ export function updatePlant(db: Database.Database, id: number, patch: PlantPatch
   db.prepare('UPDATE plants SET planted_at = ?, notes = ? WHERE id = ?').run(
     merged.plantedAt,
     merged.notes,
-    id,
+    id
   );
   return true;
 }
@@ -108,9 +108,20 @@ export class SlotOccupiedError extends Error {}
 export class InvalidSlotError extends Error {}
 export class CatalogMissingError extends Error {}
 
-function validateSlot(db: Database.Database, gardynId: string, col: number, position: number): void {
+function validateSlot(
+  db: Database.Database,
+  gardynId: string,
+  col: number,
+  position: number
+): void {
   const garden = listGardens(db).find((g) => g.id === gardynId);
-  if (!garden || col < 1 || col > garden.cols || position < 1 || position > garden.positionsPerCol) {
+  if (
+    !garden ||
+    col < 1 ||
+    col > garden.cols ||
+    position < 1 ||
+    position > garden.positionsPerCol
+  ) {
     throw new InvalidSlotError(`no slot (${col}, ${position}) in ${gardynId}`);
   }
 }
@@ -119,11 +130,11 @@ function activePlantAt(
   db: Database.Database,
   gardynId: string,
   col: number,
-  position: number,
+  position: number
 ): { id: number } | undefined {
   return db
     .prepare(
-      'SELECT id FROM plants WHERE gardyn_id = ? AND col = ? AND position = ? AND removed_at IS NULL',
+      'SELECT id FROM plants WHERE gardyn_id = ? AND col = ? AND position = ? AND removed_at IS NULL'
     )
     .get(gardynId, col, position) as { id: number } | undefined;
 }
@@ -145,7 +156,7 @@ export function createPlant(db: Database.Database, input: CreatePlantInput): Pla
   validateSlot(db, input.gardynId, input.col, input.position);
   if (activePlantAt(db, input.gardynId, input.col, input.position)) {
     throw new SlotOccupiedError(
-      `slot (${input.col}, ${input.position}) in ${input.gardynId} is occupied`,
+      `slot (${input.col}, ${input.position}) in ${input.gardynId} is occupied`
     );
   }
   const insertedId = db.transaction(() => {
@@ -158,7 +169,7 @@ export function createPlant(db: Database.Database, input: CreatePlantInput): Pla
     const result = db
       .prepare(
         `INSERT INTO plants (gardyn_id, col, position, catalog_id, planted_at, notes, demo)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         input.gardynId,
@@ -167,7 +178,7 @@ export function createPlant(db: Database.Database, input: CreatePlantInput): Pla
         input.catalogId,
         input.plantedAt ?? null,
         input.notes ?? null,
-        input.demo ? 1 : 0,
+        input.demo ? 1 : 0
       );
     return Number(result.lastInsertRowid);
   })();
@@ -178,7 +189,7 @@ export function archivePlant(
   db: Database.Database,
   id: number,
   reason: RemoveReason,
-  now: string,
+  now: string
 ): boolean {
   const plant = getPlant(db, id);
   if (!plant || plant.removedAt) return false;
@@ -186,7 +197,7 @@ export function archivePlant(
     db.prepare('UPDATE plants SET removed_at = ?, removed_reason = ? WHERE id = ?').run(
       now,
       reason,
-      id,
+      id
     );
     // Open tasks are no longer actionable; completed history stays for analytics.
     db.prepare('DELETE FROM chores WHERE plant_id = ? AND completed_at IS NULL').run(id);
@@ -197,7 +208,7 @@ export function archivePlant(
 export function movePlant(
   db: Database.Database,
   id: number,
-  target: { gardynId: string; col: number; position: number },
+  target: { gardynId: string; col: number; position: number }
 ): 'moved' | 'swapped' | 'missing' | 'invalid' {
   const plant = getPlant(db, id);
   if (!plant || plant.removedAt) return 'missing';
@@ -216,7 +227,7 @@ export function movePlant(
   const occupant = activePlantAt(db, target.gardynId, target.col, target.position);
   const setSlot = db.prepare('UPDATE plants SET gardyn_id = ?, col = ?, position = ? WHERE id = ?');
   const followTasks = db.prepare(
-    'UPDATE chores SET gardyn_id = ? WHERE plant_id = ? AND completed_at IS NULL',
+    'UPDATE chores SET gardyn_id = ? WHERE plant_id = ? AND completed_at IS NULL'
   );
   db.transaction(() => {
     if (occupant) {
@@ -236,15 +247,45 @@ export function movePlant(
 
 // Demo catalog + plants so the kiosk shows real-looking data before real inventory.
 const FAKE_CATALOG = [
-  { name: 'Basil', variety: 'Genovese', careInstructions: 'Trim above a leaf pair weekly; pinch flower buds.', about: 'Sweet Italian basil, fast grower under lights.', uses: 'Pesto, caprese, tomato sauces.' },
-  { name: 'Cherry Tomato', variety: 'Red Robin', careInstructions: 'Hand-pollinate open flowers; support heavy trusses.', about: null, uses: null },
-  { name: 'Lettuce', variety: 'Butterhead', careInstructions: null, about: null, uses: 'Salads; harvest outer leaves first.' },
-  { name: 'Thai Chili', variety: null, careInstructions: null, about: 'Compact, very productive, quite hot.', uses: null },
+  {
+    name: 'Basil',
+    variety: 'Genovese',
+    careInstructions: 'Trim above a leaf pair weekly; pinch flower buds.',
+    about: 'Sweet Italian basil, fast grower under lights.',
+    uses: 'Pesto, caprese, tomato sauces.',
+  },
+  {
+    name: 'Cherry Tomato',
+    variety: 'Red Robin',
+    careInstructions: 'Hand-pollinate open flowers; support heavy trusses.',
+    about: null,
+    uses: null,
+  },
+  {
+    name: 'Lettuce',
+    variety: 'Butterhead',
+    careInstructions: null,
+    about: null,
+    uses: 'Salads; harvest outer leaves first.',
+  },
+  {
+    name: 'Thai Chili',
+    variety: null,
+    careInstructions: null,
+    about: 'Compact, very productive, quite hot.',
+    uses: null,
+  },
   { name: 'Strawberry', variety: 'Alpine', careInstructions: null, about: null, uses: null },
   { name: 'Rainbow Chard', variety: null, careInstructions: null, about: null, uses: null },
 ];
 
-const FAKE_PLACEMENTS: { catalogIndex: number; gardynId: string; col: number; position: number; plantedAt: string }[] = [
+const FAKE_PLACEMENTS: {
+  catalogIndex: number;
+  gardynId: string;
+  col: number;
+  position: number;
+  plantedAt: string;
+}[] = [
   { catalogIndex: 0, gardynId: 'gardyn-1', col: 1, position: 2, plantedAt: '2026-06-20' },
   { catalogIndex: 1, gardynId: 'gardyn-1', col: 2, position: 5, plantedAt: '2026-06-01' },
   { catalogIndex: 2, gardynId: 'gardyn-1', col: 3, position: 8, plantedAt: '2026-06-25' },
@@ -274,14 +315,12 @@ export function seedFakePlants(db: Database.Database): void {
 
 export function clearDemoData(db: Database.Database): void {
   db.transaction(() => {
-    db.prepare(
-      'DELETE FROM chores WHERE plant_id IN (SELECT id FROM plants WHERE demo = 1)',
-    ).run();
+    db.prepare('DELETE FROM chores WHERE plant_id IN (SELECT id FROM plants WHERE demo = 1)').run();
     db.prepare('DELETE FROM plants WHERE demo = 1').run();
     // Never delete a demo catalog row that a surviving plant still references
     // (e.g. a real plant placed onto a demo variety before it was promoted).
     db.prepare(
-      'DELETE FROM catalog WHERE demo = 1 AND id NOT IN (SELECT catalog_id FROM plants WHERE catalog_id IS NOT NULL)',
+      'DELETE FROM catalog WHERE demo = 1 AND id NOT IN (SELECT catalog_id FROM plants WHERE catalog_id IS NOT NULL)'
     ).run();
   })();
 }

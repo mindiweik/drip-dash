@@ -28,5 +28,12 @@ export default [
       'prettier/prettier': 'error',
     },
   },
+  {
+    // Tests read raw DB rows and response bodies, where typing each shape adds little.
+    files: ['**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
   eslintConfigPrettier,
 ];

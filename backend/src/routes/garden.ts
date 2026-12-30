@@ -1,7 +1,12 @@
 import { Router } from 'express';
 import type Database from 'better-sqlite3';
 import { getLatestSnapshot } from '../db/snapshots.js';
-import { getOpenChores, completeChore, uncompleteChore, getChoresCompletedSince } from '../care/chores.js';
+import {
+  getOpenChores,
+  completeChore,
+  uncompleteChore,
+  getChoresCompletedSince,
+} from '../care/chores.js';
 import { listGardens } from '../db/gardens.js';
 import {
   listPlants,
@@ -14,7 +19,6 @@ import {
   InvalidSlotError,
   CatalogMissingError,
 } from '../db/plants.js';
-import type { RemoveReason } from '../db/plants.js';
 import { listCatalog, createCatalog, updateCatalog, CatalogExistsError } from '../db/catalog.js';
 import {
   getPlantTasks,
@@ -33,7 +37,10 @@ function startOfLocalDay(d: Date): string {
   return local.toISOString();
 }
 
-export function makeGardenRouter(db: Database.Database, now: () => Date = () => new Date()): Router {
+export function makeGardenRouter(
+  db: Database.Database,
+  now: () => Date = () => new Date()
+): Router {
   const router = Router();
 
   router.get('/status', (_req, res) => {
@@ -85,10 +92,16 @@ export function makeGardenRouter(db: Database.Database, now: () => Date = () => 
 
   router.post('/plants/:id/tasks', (req, res) => {
     const { title, kind, dueAt } = req.body ?? {};
-    if (!title || typeof title !== 'string') return res.status(400).json({ error: 'title required' });
+    if (!title || typeof title !== 'string')
+      return res.status(400).json({ error: 'title required' });
     if (!TASK_KINDS.includes(kind)) return res.status(400).json({ error: 'invalid kind' });
     try {
-      const task = createPlantTask(db, Number(req.params.id), { title, kind, dueAt }, now().toISOString());
+      const task = createPlantTask(
+        db,
+        Number(req.params.id),
+        { title, kind, dueAt },
+        now().toISOString()
+      );
       res.json({ task });
     } catch {
       res.status(404).json({ error: 'plant not found' });
@@ -120,7 +133,8 @@ export function makeGardenRouter(db: Database.Database, now: () => Date = () => 
       const plant = createPlant(db, { gardynId, col, position, catalogId, plantedAt, notes });
       res.json({ plant });
     } catch (err) {
-      if (err instanceof CatalogMissingError) return res.status(404).json({ error: 'catalog entry not found' });
+      if (err instanceof CatalogMissingError)
+        return res.status(404).json({ error: 'catalog entry not found' });
       if (err instanceof SlotOccupiedError) return res.status(409).json({ error: 'slot occupied' });
       if (err instanceof InvalidSlotError) return res.status(400).json({ error: 'invalid slot' });
       throw err;
@@ -148,28 +162,38 @@ export function makeGardenRouter(db: Database.Database, now: () => Date = () => 
   });
 
   router.post('/catalog', (req, res) => {
-    const { name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details } = req.body ?? {};
+    const { name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details } =
+      req.body ?? {};
     if (!name || typeof name !== 'string') return res.status(400).json({ error: 'name required' });
     try {
       const catalog = createCatalog(
         db,
         { name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details },
-        now().toISOString(),
+        now().toISOString()
       );
       res.json({ catalog });
     } catch (err) {
-      if (err instanceof CatalogExistsError) return res.status(409).json({ error: 'variety already exists' });
+      if (err instanceof CatalogExistsError)
+        return res.status(409).json({ error: 'variety already exists' });
       throw err;
     }
   });
 
   router.patch('/catalog/:id', (req, res) => {
-    const { name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details } = req.body ?? {};
+    const { name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details } =
+      req.body ?? {};
     if (name !== undefined && (name === null || name === '')) {
       return res.status(400).json({ error: 'name cannot be empty' });
     }
     const ok = updateCatalog(db, Number(req.params.id), {
-      name, variety, tempPref, timeToMaturity, careInstructions, about, uses, details,
+      name,
+      variety,
+      tempPref,
+      timeToMaturity,
+      careInstructions,
+      about,
+      uses,
+      details,
     });
     if (!ok) return res.status(404).json({ ok: false });
     res.json({ ok: true });

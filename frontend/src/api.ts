@@ -91,7 +91,7 @@ async function sendJson<T>(url: string, method: string, body?: unknown): Promise
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
-    }),
+    })
   );
   return res.json() as Promise<T>;
 }
@@ -120,14 +120,18 @@ export async function fetchPlants(): Promise<Plant[]> {
 
 export async function updatePlant(
   id: number,
-  patch: Partial<Pick<Plant, 'plantedAt' | 'notes'>>,
+  patch: Partial<Pick<Plant, 'plantedAt' | 'notes'>>
 ): Promise<void> {
   await sendJson(`/api/plants/${id}`, 'PUT', patch);
 }
 
 export async function createPlant(input: {
-  gardynId: string; col: number; position: number; catalogId: number;
-  plantedAt?: string | null; notes?: string | null;
+  gardynId: string;
+  col: number;
+  position: number;
+  catalogId: number;
+  plantedAt?: string | null;
+  notes?: string | null;
 }): Promise<Plant> {
   const body = await sendJson<{ plant: Plant }>('/api/plants', 'POST', input);
   return body.plant;
@@ -139,9 +143,14 @@ export async function fetchCatalog(): Promise<CatalogEntry[]> {
 }
 
 export async function createCatalogEntry(input: {
-  name: string; variety?: string | null; tempPref?: string | null;
-  timeToMaturity?: string | null; careInstructions?: string | null;
-  about?: string | null; uses?: string | null; details?: string | null;
+  name: string;
+  variety?: string | null;
+  tempPref?: string | null;
+  timeToMaturity?: string | null;
+  careInstructions?: string | null;
+  about?: string | null;
+  uses?: string | null;
+  details?: string | null;
 }): Promise<CatalogEntry> {
   const body = await sendJson<{ catalog: CatalogEntry }>('/api/catalog', 'POST', input);
   return body.catalog;
@@ -149,7 +158,7 @@ export async function createCatalogEntry(input: {
 
 export async function updateCatalogEntry(
   id: number,
-  patch: Partial<Omit<CatalogEntry, 'id'>>,
+  patch: Partial<Omit<CatalogEntry, 'id'>>
 ): Promise<void> {
   await sendJson(`/api/catalog/${id}`, 'PATCH', patch);
 }
@@ -164,9 +173,13 @@ export async function removePlant(id: number, reason: RemoveReason): Promise<voi
 
 export async function movePlant(
   id: number,
-  target: { gardynId: string; col: number; position: number },
+  target: { gardynId: string; col: number; position: number }
 ): Promise<{ swapped: boolean }> {
-  const body = await sendJson<{ ok: true; swapped: boolean }>(`/api/plants/${id}/position`, 'PATCH', target);
+  const body = await sendJson<{ ok: true; swapped: boolean }>(
+    `/api/plants/${id}/position`,
+    'PATCH',
+    target
+  );
   return { swapped: body.swapped };
 }
 
@@ -177,7 +190,7 @@ export async function fetchPlantTasks(plantId: number): Promise<PlantTask[]> {
 
 export async function createPlantTask(
   plantId: number,
-  input: { title: string; kind: TaskKind; dueAt?: string | null },
+  input: { title: string; kind: TaskKind; dueAt?: string | null }
 ): Promise<PlantTask> {
   const body = await sendJson<{ task: PlantTask }>(`/api/plants/${plantId}/tasks`, 'POST', input);
   return body.task;
@@ -185,7 +198,7 @@ export async function createPlantTask(
 
 export async function updatePlantTask(
   id: number,
-  patch: { title?: string; kind?: TaskKind; dueAt?: string | null },
+  patch: { title?: string; kind?: TaskKind; dueAt?: string | null }
 ): Promise<void> {
   await sendJson(`/api/tasks/${id}`, 'PATCH', patch);
 }

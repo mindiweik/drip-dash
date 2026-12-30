@@ -1,12 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getDb } from '../db/database.js';
 import { seedDefaultGardens } from '../db/gardens.js';
-import {
-  getPlantTasks,
-  createPlantTask,
-  updatePlantTask,
-  deletePlantTask,
-} from './plantTasks.js';
+import { getPlantTasks, createPlantTask, updatePlantTask, deletePlantTask } from './plantTasks.js';
 import { getOpenChores, completeChore, uncompleteChore } from './chores.js';
 import { archivePlant, createPlant } from '../db/plants.js';
 import { createCatalog } from '../db/catalog.js';
@@ -27,7 +22,9 @@ describe('plant tasks', () => {
     const { db, plantId } = dbWithPlant();
     const task = createPlantTask(db, plantId, { title: 'Trim leggy stems', kind: 'trim' }, NOW);
     expect(getPlantTasks(db, plantId)).toHaveLength(1);
-    expect(updatePlantTask(db, task.id, { kind: 'harvest', dueAt: '2026-08-01T00:00:00.000Z' })).toBe(true);
+    expect(
+      updatePlantTask(db, task.id, { kind: 'harvest', dueAt: '2026-08-01T00:00:00.000Z' })
+    ).toBe(true);
     const updated = getPlantTasks(db, plantId)[0];
     expect(updated.kind).toBe('harvest');
     expect(updated.dueAt).toBe('2026-08-01T00:00:00.000Z');
@@ -39,12 +36,15 @@ describe('plant tasks', () => {
     const { db, plantId } = dbWithPlant();
     createPlantTask(db, plantId, { title: 'Pollinate flowers', kind: 'pollinate' }, NOW);
     createPlantTask(
-      db, plantId,
+      db,
+      plantId,
       { title: 'Harvest', kind: 'harvest', dueAt: '2026-09-01T00:00:00.000Z' },
-      NOW,
+      NOW
     );
     const board = getOpenChores(db, NOW);
-    expect(board.some((c) => c.title === 'Pollinate flowers' && c.plantName === 'Basil')).toBe(true);
+    expect(board.some((c) => c.title === 'Pollinate flowers' && c.plantName === 'Basil')).toBe(
+      true
+    );
     expect(board.some((c) => c.title === 'Harvest')).toBe(false);
     expect(getPlantTasks(db, plantId)).toHaveLength(2);
   });

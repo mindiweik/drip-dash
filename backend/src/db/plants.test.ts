@@ -3,8 +3,17 @@ import { getDb } from './database.js';
 import { seedDefaultGardens } from './gardens.js';
 import { createCatalog } from './catalog.js';
 import {
-  listPlants, getPlant, createPlant, updatePlant, archivePlant, movePlant,
-  seedFakePlants, clearDemoData, CatalogMissingError, SlotOccupiedError, InvalidSlotError,
+  listPlants,
+  getPlant,
+  createPlant,
+  updatePlant,
+  archivePlant,
+  movePlant,
+  seedFakePlants,
+  clearDemoData,
+  CatalogMissingError,
+  SlotOccupiedError,
+  InvalidSlotError,
 } from './plants.js';
 import type Database from 'better-sqlite3';
 
@@ -16,13 +25,23 @@ beforeEach(() => {
 });
 
 function basil(demo = false): number {
-  return createCatalog(db, { name: 'Basil', variety: 'Genovese', careInstructions: 'Trim weekly', demo }, '2026-07-17').id;
+  return createCatalog(
+    db,
+    { name: 'Basil', variety: 'Genovese', careInstructions: 'Trim weekly', demo },
+    '2026-07-17'
+  ).id;
 }
 
 describe('createPlant', () => {
   it('creates a plant linked to a catalog entry and resolves reference fields via join', () => {
     const cid = basil();
-    const p = createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cid, plantedAt: '2026-07-01' });
+    const p = createPlant(db, {
+      gardynId: 'gardyn-1',
+      col: 1,
+      position: 1,
+      catalogId: cid,
+      plantedAt: '2026-07-01',
+    });
     expect(p.catalogId).toBe(cid);
     expect(p.name).toBe('Basil');
     expect(p.variety).toBe('Genovese');
@@ -39,19 +58,27 @@ describe('createPlant', () => {
   });
 
   it('throws CatalogMissingError for an unknown catalogId', () => {
-    expect(() => createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: 9999 })).toThrow(CatalogMissingError);
+    expect(() =>
+      createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: 9999 })
+    ).toThrow(CatalogMissingError);
   });
 
   it('throws InvalidSlotError for out-of-geometry slots', () => {
     const cid = basil();
-    expect(() => createPlant(db, { gardynId: 'gardyn-1', col: 4, position: 1, catalogId: cid })).toThrow(InvalidSlotError);
-    expect(() => createPlant(db, { gardynId: 'nope', col: 1, position: 1, catalogId: cid })).toThrow(InvalidSlotError);
+    expect(() =>
+      createPlant(db, { gardynId: 'gardyn-1', col: 4, position: 1, catalogId: cid })
+    ).toThrow(InvalidSlotError);
+    expect(() =>
+      createPlant(db, { gardynId: 'nope', col: 1, position: 1, catalogId: cid })
+    ).toThrow(InvalidSlotError);
   });
 
   it('throws SlotOccupiedError when the active slot is taken', () => {
     const cid = basil();
     createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cid });
-    expect(() => createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cid })).toThrow(SlotOccupiedError);
+    expect(() =>
+      createPlant(db, { gardynId: 'gardyn-1', col: 1, position: 1, catalogId: cid })
+    ).toThrow(SlotOccupiedError);
   });
 });
 
@@ -84,7 +111,7 @@ describe('listPlants', () => {
 function addOpenChore(gardynId: string, plantId: number): void {
   db.prepare(
     `INSERT INTO chores (gardyn_id, plant_id, title, source, created_at)
-     VALUES (?, ?, 'Trim', 'manual', '2026-07-16T10:00:00.000Z')`,
+     VALUES (?, ?, 'Trim', 'manual', '2026-07-16T10:00:00.000Z')`
   ).run(gardynId, plantId);
 }
 
@@ -156,20 +183,24 @@ describe('archivePlant', () => {
     const open = db
       .prepare(
         `INSERT INTO chores (gardyn_id, plant_id, title, source, created_at)
-         VALUES (?, ?, 'Trim', 'manual', '2026-07-16T10:00:00.000Z')`,
+         VALUES (?, ?, 'Trim', 'manual', '2026-07-16T10:00:00.000Z')`
       )
       .run(p.gardynId, p.id);
     const done = db
       .prepare(
         `INSERT INTO chores (gardyn_id, plant_id, title, source, created_at, completed_at)
-         VALUES (?, ?, 'Pollinate', 'manual', '2026-07-16T10:00:00.000Z', '2026-07-16T11:00:00.000Z')`,
+         VALUES (?, ?, 'Pollinate', 'manual', '2026-07-16T10:00:00.000Z', '2026-07-16T11:00:00.000Z')`
       )
       .run(p.gardynId, p.id);
     archivePlant(db, p.id, 'died', '2026-07-16T12:00:00.000Z');
-    expect(db.prepare('SELECT COUNT(*) as n FROM chores WHERE id = ?').get(open.lastInsertRowid)).toEqual({
+    expect(
+      db.prepare('SELECT COUNT(*) as n FROM chores WHERE id = ?').get(open.lastInsertRowid)
+    ).toEqual({
       n: 0,
     });
-    expect(db.prepare('SELECT completed_at FROM chores WHERE id = ?').get(done.lastInsertRowid)).toBeTruthy();
+    expect(
+      db.prepare('SELECT completed_at FROM chores WHERE id = ?').get(done.lastInsertRowid)
+    ).toBeTruthy();
   });
 
   it('returns false for a missing id and for an already-archived plant', () => {

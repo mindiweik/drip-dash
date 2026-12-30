@@ -20,8 +20,12 @@ describe('GardynMockSource', () => {
   });
 
   it('reports light off at night (02:00) and on during the day (12:00)', async () => {
-    const night = await new GardynMockSource({ now: () => new Date('2026-07-06T02:00:00Z') }).fetchSnapshot('gardyn-1');
-    const day = await new GardynMockSource({ now: () => new Date('2026-07-06T12:00:00Z') }).fetchSnapshot('gardyn-1');
+    const night = await new GardynMockSource({
+      now: () => new Date('2026-07-06T02:00:00Z'),
+    }).fetchSnapshot('gardyn-1');
+    const day = await new GardynMockSource({
+      now: () => new Date('2026-07-06T12:00:00Z'),
+    }).fetchSnapshot('gardyn-1');
     expect(night.light).toBe('off');
     expect(day.light).toBe('on');
   });

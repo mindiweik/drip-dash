@@ -10,7 +10,7 @@ import {
   movePlant,
 } from '../api';
 import type { Plant, PlantTask, TaskKind, GardenStatus, RemoveReason } from '../api';
-import { KIND_STYLES } from './GardenPage';
+import { KIND_STYLES } from '../taskKinds';
 import EditVarietyModal from './EditVarietyModal';
 
 const KINDS: TaskKind[] = ['pollinate', 'roots', 'trim', 'harvest', 'other'];
@@ -50,6 +50,8 @@ export default function PlantModal({
   }, [plant.id]);
 
   useEffect(() => {
+    // Fetch on mount: state is only set after the request settles.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadTasks();
   }, [loadTasks]);
 
@@ -70,7 +72,7 @@ export default function PlantModal({
       updatePlant(plant.id, {
         plantedAt: plantedAt || null,
         notes: notes || null,
-      }),
+      })
     );
 
   const addTask = () => {
@@ -100,7 +102,10 @@ export default function PlantModal({
       >
         <div className="flex items-start justify-between">
           <h2 className="text-2xl font-bold">{plant.name}</h2>
-          <button onClick={onClose} className="rounded-lg bg-slate-800 px-3 py-1 hover:bg-slate-700">
+          <button
+            onClick={onClose}
+            className="rounded-lg bg-slate-800 px-3 py-1 hover:bg-slate-700"
+          >
             Close
           </button>
         </div>
@@ -113,7 +118,8 @@ export default function PlantModal({
           <div className="rounded-xl bg-slate-800/60 p-3 text-sm text-slate-300">
             <div className="flex items-center justify-between">
               <span className="font-medium text-slate-100">
-                {plant.name}{plant.variety ? `, ${plant.variety}` : ''}
+                {plant.name}
+                {plant.variety ? `, ${plant.variety}` : ''}
               </span>
               <button
                 onClick={() => setEditingVariety(true)}
@@ -122,22 +128,41 @@ export default function PlantModal({
                 Edit variety details
               </button>
             </div>
-            {plant.tempPref && <p className="mt-1 text-xs text-slate-400">Temp: {plant.tempPref}</p>}
-            {plant.timeToMaturity && <p className="text-xs text-slate-400">Maturity: {plant.timeToMaturity}</p>}
-            {plant.careInstructions && <p className="mt-1 text-xs text-slate-400">Care: {plant.careInstructions}</p>}
+            {plant.tempPref && (
+              <p className="mt-1 text-xs text-slate-400">Temp: {plant.tempPref}</p>
+            )}
+            {plant.timeToMaturity && (
+              <p className="text-xs text-slate-400">Maturity: {plant.timeToMaturity}</p>
+            )}
+            {plant.careInstructions && (
+              <p className="mt-1 text-xs text-slate-400">Care: {plant.careInstructions}</p>
+            )}
             {plant.about && <p className="text-xs text-slate-400">About: {plant.about}</p>}
             {plant.uses && <p className="text-xs text-slate-400">Uses: {plant.uses}</p>}
             {plant.details && <p className="text-xs text-slate-400">Details: {plant.details}</p>}
           </div>
           <label className="block text-sm text-slate-400">
             Planted on
-            <input type="date" value={plantedAt} onChange={(e) => setPlantedAt(e.target.value)} className={textInput} />
+            <input
+              type="date"
+              value={plantedAt}
+              onChange={(e) => setPlantedAt(e.target.value)}
+              className={textInput}
+            />
           </label>
           <label className="block text-sm text-slate-400">
             Notes for this plant
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={textInput} />
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              className={textInput}
+            />
           </label>
-          <button onClick={saveDetails} className="rounded-lg bg-emerald-700 px-4 py-2 font-medium hover:bg-emerald-600">
+          <button
+            onClick={saveDetails}
+            className="rounded-lg bg-emerald-700 px-4 py-2 font-medium hover:bg-emerald-600"
+          >
             Save details
           </button>
         </div>
@@ -148,12 +173,20 @@ export default function PlantModal({
           {tasks.map((t) => (
             <li key={t.id} className="rounded-xl bg-slate-800 p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs ${KIND_STYLES[t.kind]}`}>{t.kind}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${KIND_STYLES[t.kind]}`}>
+                  {t.kind}
+                </span>
                 <span className="flex-1 text-sm">{t.title}</span>
-                <button onClick={() => run(() => completeChore(t.id))} className="rounded-lg bg-emerald-700 px-2 py-1 text-xs hover:bg-emerald-600">
+                <button
+                  onClick={() => run(() => completeChore(t.id))}
+                  className="rounded-lg bg-emerald-700 px-2 py-1 text-xs hover:bg-emerald-600"
+                >
                   Done
                 </button>
-                <button onClick={() => run(() => deletePlantTask(t.id))} className="rounded-lg bg-slate-700 px-2 py-1 text-xs hover:bg-red-900">
+                <button
+                  onClick={() => run(() => deletePlantTask(t.id))}
+                  className="rounded-lg bg-slate-700 px-2 py-1 text-xs hover:bg-red-900"
+                >
                   Delete
                 </button>
               </div>
@@ -166,7 +199,7 @@ export default function PlantModal({
                     run(() =>
                       updatePlantTask(t.id, {
                         dueAt: e.target.value ? new Date(e.target.value).toISOString() : null,
-                      }),
+                      })
                     )
                   }
                   className="mt-1 rounded-lg bg-slate-900 px-2 py-1 text-slate-100"
@@ -186,13 +219,27 @@ export default function PlantModal({
               placeholder="What needs doing?"
               className="min-w-40 flex-1 rounded-lg bg-slate-900 px-3 py-2 text-sm text-slate-100"
             />
-            <select value={newKind} onChange={(e) => setNewKind(e.target.value as TaskKind)} className="rounded-lg bg-slate-900 px-2 py-2 text-sm text-slate-100">
+            <select
+              value={newKind}
+              onChange={(e) => setNewKind(e.target.value as TaskKind)}
+              className="rounded-lg bg-slate-900 px-2 py-2 text-sm text-slate-100"
+            >
               {KINDS.map((k) => (
-                <option key={k} value={k}>{k}</option>
+                <option key={k} value={k}>
+                  {k}
+                </option>
               ))}
             </select>
-            <input type="date" value={newDue} onChange={(e) => setNewDue(e.target.value)} className="rounded-lg bg-slate-900 px-2 py-2 text-sm text-slate-100" />
-            <button onClick={addTask} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium hover:bg-emerald-600">
+            <input
+              type="date"
+              value={newDue}
+              onChange={(e) => setNewDue(e.target.value)}
+              className="rounded-lg bg-slate-900 px-2 py-2 text-sm text-slate-100"
+            />
+            <button
+              onClick={addTask}
+              className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium hover:bg-emerald-600"
+            >
               Add
             </button>
           </div>
@@ -200,7 +247,10 @@ export default function PlantModal({
 
         <div className="mt-6 border-t border-slate-800 pt-4">
           {!moving ? (
-            <button onClick={() => setMoving(true)} className="rounded-lg bg-slate-800 px-4 py-2 text-sm hover:bg-slate-700">
+            <button
+              onClick={() => setMoving(true)}
+              className="rounded-lg bg-slate-800 px-4 py-2 text-sm hover:bg-slate-700"
+            >
               Move plant...
             </button>
           ) : (
@@ -213,20 +263,27 @@ export default function PlantModal({
                   className="rounded-lg bg-slate-800 px-2 py-1 text-sm text-slate-100"
                 >
                   {gardens.map((g) => (
-                    <option key={g.gardynId} value={g.gardynId}>{g.name}</option>
+                    <option key={g.gardynId} value={g.gardynId}>
+                      {g.name}
+                    </option>
                   ))}
                 </select>
-                <button onClick={() => setMoving(false)} className="ml-auto rounded-lg bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700">
+                <button
+                  onClick={() => setMoving(false)}
+                  className="ml-auto rounded-lg bg-slate-800 px-3 py-1 text-sm hover:bg-slate-700"
+                >
                   Cancel
                 </button>
               </div>
-              <p className="text-xs text-slate-500">Tap a slot. Occupied slots swap the two plants.</p>
+              <p className="text-xs text-slate-500">
+                Tap a slot. Occupied slots swap the two plants.
+              </p>
               <div className="grid grid-cols-3 gap-2">
                 {[1, 2, 3].map((col) => (
                   <div key={col} className="space-y-1">
                     {Array.from({ length: 10 }, (_, i) => i + 1).map((position) => {
                       const occupant = allPlants.find(
-                        (p) => p.gardynId === moveGarden && p.col === col && p.position === position,
+                        (p) => p.gardynId === moveGarden && p.col === col && p.position === position
                       );
                       const isCurrent = occupant?.id === plant.id;
                       return (
